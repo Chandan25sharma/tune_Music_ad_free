@@ -39,7 +39,7 @@
   .pill svg.i { width:18px; height:18px; }
   .count { color:var(--dim); margin:-8px 0 12px; font-size:13px; }
 
-  .row { display:grid; grid-template-columns:48px 1fr auto auto; gap:12px; align-items:center; padding:6px; border-radius:6px; cursor:pointer; }
+  .row { display:grid; grid-template-columns:48px 1fr auto auto auto; gap:12px; align-items:center; padding:6px; border-radius:6px; cursor:pointer; }
   .row:hover { background:var(--hover); }
   .row.playing .t { color:var(--accent); }
   .art { width:48px; height:48px; border-radius:4px; background:#333 center/cover; display:flex; align-items:center; justify-content:center; color:#777; overflow:hidden; }
@@ -49,6 +49,8 @@
   .t { font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .a { color:var(--dim); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .d { color:var(--dim); font-size:13px; min-width:36px; text-align:right; }
+  .dl.on { color:var(--accent); }
+  .dl .pct { font-size:11px; font-weight:700; color:var(--accent); }
   .empty { color:var(--dim); padding:32px 0; text-align:center; }
 
   /* mini player / bottom bar */
@@ -125,6 +127,8 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
   <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 15-5-5h3V7h4v5h3l-5 5z"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
 </svg>
 
@@ -172,6 +176,7 @@
   <div class="fart"><div class="art" id="f-art"></div></div>
   <div class="finfo">
     <div class="meta"><div class="t" id="f-title"></div><div class="a" id="f-artist"></div></div>
+    <button class="ib dl" data-act="dl" id="f-dl" title="Download"><svg class="i"><use href="#i-download"/></svg></button>
     <button class="ib fav" data-act="fav" title="Favorite"><svg class="i"><use href="#i-heart"/></svg></button>
   </div>
   <div class="fseek">
@@ -215,9 +220,18 @@ function scanDevice() {
   device = (r || []).map(t => ({ ...t, src: 'dev', rawArt: t.art, art: cap(t.art) }));
   loadLibrary();
 }
+let downloaded = {}; // audius id -> saved local track
+let artUrls = [];
 async function loadLibrary() {
-  library = [...device, ...(await req((await store('readonly')).getAll())).map(t => ({ ...t, src: 'local' }))];
-  if (view === 'library') render();
+  artUrls.forEach(u => URL.revokeObjectURL(u)); artUrls = [];
+  const saved = (await req((await store('readonly')).getAll())).map(t => {
+    const art = t.artBlob ? URL.createObjectURL(t.artBlob) : undefined;
+    if (art) artUrls.push(art);
+    return { ...t, src: 'local', art, big: art };
+  });
+  downloaded = Object.fromEntries(saved.filter(t => t.audiusId).map(t => [t.audiusId, t]));
+  library = [...device, ...saved];
+  render(); updateNow();
 }
 async function addFiles(files) {
   const audioFiles = [...files].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|flac|wav|ogg|opus|aac)$/i.test(f.name));
@@ -266,13 +280,54 @@ async function search(q) {
   renderList(results);
 }
 
+// ---------- Download online songs for offline play (saved inside the app, shown in Library) ----------
+const downloading = {}; // audius id -> percent
+async function downloadTrack(t) {
+  if (!t || t.src !== 'audius' || downloaded[t.id] || t.id in downloading) return;
+  downloading[t.id] = 0; render(); updateNow();
+  try {
+    if (!audiusHost) await audius('/tracks/trending?limit=1');
+    const res = await fetch(`${audiusHost}/v1/tracks/${t.id}/stream?app_name=${APP}`);
+    if (!res.ok) throw new Error(res.status);
+    const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = [];
+    let got = 0, last = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      const pct = total ? Math.floor(got / total * 100) : 0;
+      if (pct !== last) { last = downloading[t.id] = pct; paintDl(t.id); }
+    }
+    const blob = new Blob(parts, { type: res.headers.get('content-type') || 'audio/mpeg' });
+    const artSrc = t.big || t.art;
+    const artBlob = artSrc ? await fetch(artSrc).then(r => r.ok ? r.blob() : null).catch(() => null) : null;
+    await req((await store('readwrite')).add({ title: t.title, artist: t.artist, duration: t.duration, audiusId: t.id, blob, artBlob }));
+    delete downloading[t.id];
+    await loadLibrary();
+  } catch (e) {
+    delete downloading[t.id]; render(); updateNow();
+    alert(`Download failed: ${t.title}`);
+  }
+}
+const dlButton = t => t.src !== 'audius' ? '' : downloaded[t.id]
+  ? `<button class="ib dl on" title="Downloaded">${icon('done')}</button>`
+  : t.id in downloading
+    ? `<button class="ib dl" data-dlid="${esc(t.id)}" title="Downloading"><span class="pct">${downloading[t.id]}%</span></button>`
+    : `<button class="ib dl" data-dl="1" title="Download">${icon('download')}</button>`;
+const paintDl = id => {
+  $$(`[data-dlid="${CSS.escape(id)}"] .pct`).forEach(e => e.textContent = downloading[id] + '%');
+  if (queue[idx]?.id === id) $('#f-dl').innerHTML = `<span class="pct">${downloading[id]}%</span>`;
+};
+
 // ---------- Playback ----------
 let blobUrl;
 async function playAt(i) {
   if (i < 0 || i >= queue.length) return;
   idx = i; const t = queue[i];
   if (blobUrl) URL.revokeObjectURL(blobUrl), blobUrl = null;
-  if (t.src === 'dev') audio.src = cap(t.uri);
+  const saved = t.src === 'audius' && downloaded[t.id];
+  if (saved) audio.src = blobUrl = URL.createObjectURL(saved.blob);
+  else if (t.src === 'dev') audio.src = cap(t.uri);
   else if (t.src === 'local') audio.src = blobUrl = URL.createObjectURL(t.blob);
   else { if (!audiusHost) await audius('/tracks/trending?limit=1'); audio.src = `${audiusHost}/v1/tracks/${t.id}/stream?app_name=${APP}`; }
   audio.play().catch(() => {});
@@ -296,6 +351,7 @@ const actions = {
   shuffle: () => { shuffle = !shuffle; $$('[data-act=shuffle]').forEach(b => b.classList.toggle('on', shuffle)); },
   repeat: () => { repeat = !repeat; $$('[data-act=repeat]').forEach(b => b.classList.toggle('on', repeat)); },
   fav: () => toggleFav(queue[idx]),
+  dl: () => downloadTrack(queue[idx]),
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) actions[b.dataset.act](); });
 
@@ -349,6 +405,10 @@ function updateNow() {
   $('#np-artist').textContent = $('#f-artist').textContent = t.artist || '';
   $('#np-art').innerHTML = artHtml(t.art);
   $('#f-art').innerHTML = artHtml(t.big || t.art);
+  const fdl = $('#f-dl');
+  fdl.hidden = t.src !== 'audius';
+  fdl.classList.toggle('on', !!downloaded[t.id]);
+  fdl.innerHTML = downloaded[t.id] ? icon('done') : t.id in downloading ? `<span class="pct">${downloading[t.id]}%</span>` : icon('download');
   const on = !!favs[key(t)];
   $$('[data-act=fav]').forEach(b => { b.classList.toggle('on', on); b.querySelector('use').setAttribute('href', on ? '#i-heart-on' : '#i-heart'); });
   // tint the full-screen background from a hash of the title, cheap stand-in for artwork colour extraction
@@ -375,6 +435,7 @@ function renderList(list, removable) {
     return `<div class="row ${cur && key(cur) === key(t) ? 'playing' : ''}" data-i="${i}">
       <div class="art">${t.art ? `<img src="${esc(t.art)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${icon('note')}</div>
       <div class="meta"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>
+      ${dlButton(t)}
       <button class="ib fav ${on ? 'on' : ''}" data-fav="${i}" title="Favorite">${icon(on ? 'heart-on' : 'heart')}</button>
       ${removable && t.src === 'local' ? `<button class="ib" data-del="${t.id}" title="Remove">${icon('close')}</button>` : `<span class="d">${t.duration ? fmt(t.duration) : ''}</span>`}
     </div>`;
@@ -382,6 +443,8 @@ function renderList(list, removable) {
   $('#list').onclick = e => {
     const fav = e.target.closest('[data-fav]'), del = e.target.closest('[data-del]');
     if (fav) return toggleFav(list[+fav.dataset.fav]);
+    const dl = e.target.closest('[data-dl]'); if (dl) return downloadTrack(list[+dl.closest('.row').dataset.i]);
+    if (e.target.closest('.dl')) return;
     if (del) return removeTrack(+del.dataset.del);
     const row = e.target.closest('.row'); if (row) playList(list, +row.dataset.i);
   };
