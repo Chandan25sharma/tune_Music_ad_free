@@ -25,7 +25,7 @@
   nav { grid-area:nav; background:linear-gradient(transparent,#000 40%); display:flex; justify-content:space-around;
         padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
   nav .brand { display:none; }
-  nav button { flex-direction:column; gap:2px; font-size:11px; color:var(--dim); padding:4px 12px; }
+  nav button { flex-direction:column; gap:2px; font-size:11px; color:var(--dim); padding:4px 6px; min-width:56px; }
   nav button.on { color:var(--text); }
 
   main { grid-area:main; overflow-y:auto; padding:calc(20px + env(safe-area-inset-top)) 16px 16px;
@@ -37,6 +37,36 @@
   .pill { gap:6px; background:#2a2a2a; color:var(--text); border-radius:20px; padding:8px 14px; font-weight:600; font-size:13px; }
   .pill:hover { background:#3a3a3a; }
   .pill svg.i { width:18px; height:18px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; margin:0 -16px 16px; padding:0 16px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; background:#2a2a2a; border-radius:16px; padding:6px 14px; font-size:13px; font-weight:600; }
+  .chip.on { background:var(--accent); color:#000; }
+  h3 { font-size:20px; font-weight:800; margin:8px 0 12px; }
+  .artists { display:flex; gap:16px; overflow-x:auto; margin:0 -16px 20px; padding:0 16px 4px; scrollbar-width:none; }
+  .artists::-webkit-scrollbar { display:none; }
+  .artist { flex:none; width:112px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:8px 4px; border-radius:8px; }
+  .artist:hover { background:var(--hover); }
+  .artist .art { width:96px; height:96px; border-radius:50%; }
+  .artist .t { font-size:13px; font-weight:600; max-width:104px; }
+  .artist .a { font-size:12px; }
+  .verified { width:16px; height:16px; color:#3d91f4; display:inline-block; vertical-align:-3px; margin-left:4px; }
+  .ahead { display:flex; align-items:flex-end; gap:16px; margin:8px 0 20px; }
+  .ahead .art { width:120px; height:120px; border-radius:50%; flex:none; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .ahead h2 { margin:0 0 4px; font-size:30px; line-height:1.1; }
+  .playall { background:var(--accent); color:#000; width:52px; height:52px; border-radius:50%; margin-bottom:16px; }
+  .back { margin:-4px 0 4px -8px; }
+  .card { background:#1f1f1f; border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h3 { margin:0 0 4px; font-size:17px; }
+  .card p { color:var(--dim); font-size:13px; margin-bottom:12px; }
+  .card a { color:var(--accent); }
+  .field { width:100%; background:#2a2a2a; border:1px solid #3a3a3a; border-radius:6px; color:var(--text); padding:12px; font:15px monospace; outline:0; margin-bottom:12px; }
+  .field:focus { border-color:var(--accent); }
+  .btn { background:var(--accent); color:#000; border-radius:20px; padding:10px 22px; font-weight:700; }
+  .btn.ghost { background:none; color:var(--text); border:1px solid #555; margin-left:8px; }
+  .status { font-size:13px; font-weight:600; margin-top:10px; min-height:18px; }
+  .status.ok { color:var(--accent); } .status.err { color:#f15e6c; }
+  .banner { display:flex; align-items:center; gap:12px; justify-content:space-between; background:#1f1f1f; border-radius:10px; padding:12px 14px; margin-bottom:16px; font-size:13px; color:var(--dim); }
+  .banner b { color:var(--text); }
   .count { color:var(--dim); margin:-8px 0 12px; font-size:13px; }
 
   .row { display:grid; grid-template-columns:48px 1fr auto auto auto; gap:12px; align-items:center; padding:6px; border-radius:6px; cursor:pointer; }
@@ -129,6 +159,9 @@
   <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 15-5-5h3V7h4v5h3l-5 5z"/></symbol>
   <symbol id="i-done" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><path d="m23 12-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
 </svg>
 
@@ -138,6 +171,7 @@
   <button data-view="favs"><svg class="i"><use href="#i-heart-on"/></svg>Favorites</button>
   <button data-view="online"><svg class="i"><use href="#i-search"/></svg>Online</button>
   <button data-view="queue"><svg class="i"><use href="#i-queue"/></svg>Queue</button>
+  <button data-view="settings"><svg class="i"><use href="#i-settings"/></svg>Settings</button>
 </nav>
 
 <main id="main"></main>
@@ -229,7 +263,7 @@ async function loadLibrary() {
     if (art) artUrls.push(art);
     return { ...t, src: 'local', art, big: art };
   });
-  downloaded = Object.fromEntries(saved.filter(t => t.audiusId).map(t => [t.audiusId, t]));
+  downloaded = Object.fromEntries(saved.map(t => [t.origin || (t.audiusId && `audius:${t.audiusId}`), t]).filter(e => e[0]));
   library = [...device, ...saved];
   render(); updateNow();
 }
@@ -260,7 +294,7 @@ function toggleFav(t) {
   saveFavs(); render(); updateNow();
 }
 const favList = () => Object.values(favs)
-  .map(f => f.src === 'audius' ? f : library.find(t => key(t) === key(f)))
+  .map(f => isOnline(f) ? f : library.find(t => key(t) === key(f)))
   .filter(Boolean);
 
 // ---------- Online: Audius open API (free, no ads, no key) ----------
@@ -271,23 +305,135 @@ async function audius(path) {
 }
 const mapAudius = t => ({ id: t.id, title: t.title, artist: t.user?.name, art: t.artwork?.['150x150'],
                           big: t.artwork?.['480x480'], duration: t.duration, src: 'audius' });
-async function search(q) {
-  $('#list').innerHTML = '<p class="empty">Searching…</p>';
+// ---------- Online source 2: Jamendo (free, legal, needs a free client id from developer.jamendo.com) ----------
+const JAMENDO_KEY = ''; // optional: bake a key into the build; otherwise set it in the app
+const isOnline = t => t.src === 'audius' || t.src === 'jamendo';
+const jamendoKey = () => { try { return localStorage.getItem('jamendoKey') || JAMENDO_KEY; } catch { return JAMENDO_KEY; } };
+async function jamendo(path, params) {
+  const q = new URLSearchParams({ client_id: jamendoKey(), format: 'json', ...params });
+  const r = await (await fetch(`https://api.jamendo.com/v3.0/${path}/?${q}`)).json();
+  if (r.headers?.status !== 'success') throw new Error(r.headers?.error_message || 'Jamendo error');
+  return r.results;
+}
+const mapJamendo = t => ({ id: t.id, title: t.name, artist: t.artist_name, art: t.image, big: t.image?.replace(/width=\d+/, 'width=500'),
+                           duration: t.duration, url: t.audio, src: 'jamendo' });
+const mapJamendoArtist = a => ({ id: a.id, name: a.name, art: a.image || undefined, src: 'jamendo' });
+const JAMENDO_TAGS = { 'Pop': 'pop', 'Hip-Hop/Rap': 'hiphop', 'Electronic': 'electronic', 'R&B/Soul': 'rnb', 'Rock': 'rock', 'Lo-Fi': 'lounge',
+                       'Alternative': 'indie', 'Latin': 'latin', 'Jazz': 'jazz', 'Ambient': 'ambient', 'Classical': 'classical', 'Acoustic': 'acoustic' };
+// Save the Jamendo client id after checking it actually works
+async function saveJamendoKey(k) {
+  if (k) {
+    const q = new URLSearchParams({ client_id: k, format: 'json', limit: 1 });
+    const r = await (await fetch(`https://api.jamendo.com/v3.0/tracks/?${q}`)).json();
+    if (r.headers?.status !== 'success') throw new Error(r.headers?.error_message || 'Invalid client ID');
+  }
+  try { localStorage.setItem('jamendoKey', k); } catch {}
+  results = []; online = { q: '', genre: '', artists: [], artist: null }; // reload Online with the new source
+}
+// alternate a, b, a, b… so both catalogues show near the top
+const mix = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean);
+const safe = p => p.catch(() => []);
+
+const GENRES = ['Pop', 'Hip-Hop/Rap', 'Electronic', 'R&B/Soul', 'Rock', 'Lo-Fi', 'Alternative', 'Latin', 'Jazz', 'Ambient', 'Classical', 'Acoustic'];
+// online = what the Online tab shows: a search / trending page, or one artist's page
+let online = { q: '', genre: '', artists: [], artist: null };
+const mapArtist = u => ({ src: 'audius', id: u.id, name: u.name, art: u.profile_picture?.['150x150'], big: u.profile_picture?.['480x480'],
+                          followers: u.follower_count, tracks: u.track_count, verified: u.is_verified });
+const num = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n || 0);
+const offlineMsg = '<p class="empty">Offline or service unreachable. Your library still works.</p>';
+
+async function search(q, genre = '') {
+  online = { q, genre, artists: [], artist: null };
+  renderOnline('<p class="empty">Searching…</p>');
   try {
-    const r = await audius(q ? `/tracks/search?query=${encodeURIComponent(q)}` : '/tracks/trending');
-    results = r.data.map(mapAudius);
-  } catch { results = []; $('#list').innerHTML = '<p class="empty">Offline or service unreachable. Your library still works.</p>'; return; }
-  renderList(results);
+    const jk = !!jamendoKey();
+    if (q) {
+      const [t, u, jt, ja] = await Promise.all([
+        safe(audius(`/tracks/search?query=${encodeURIComponent(q)}&limit=40`).then(r => r.data.map(mapAudius))),
+        safe(audius(`/users/search?query=${encodeURIComponent(q)}&limit=10`).then(r => r.data)),
+        jk ? safe(jamendo('tracks', { search: q, limit: 40, include: 'musicinfo' }).then(r => r.map(mapJamendo))) : [],
+        jk ? safe(jamendo('artists', { namesearch: q, limit: 6 }).then(r => r.map(mapJamendoArtist))) : [],
+      ]);
+      results = mix(t, jt);
+      // biggest Audius artists first (skip empty accounts), then Jamendo artists
+      online.artists = [...u.filter(a => a.track_count > 0).map(mapArtist).sort((a, b) => b.followers - a.followers), ...ja];
+    } else {
+      const g = genre ? `&genre=${encodeURIComponent(genre)}` : '';
+      const [t, jt] = await Promise.all([
+        safe(audius(`/tracks/trending?limit=40${g}`).then(r => r.data.map(mapAudius))),
+        jk ? safe(jamendo('tracks', { order: 'popularity_week', limit: 40, ...(genre ? { tags: JAMENDO_TAGS[genre] || genre.toLowerCase() } : {}) })
+                   .then(r => r.map(mapJamendo))) : [],
+      ]);
+      results = mix(t, jt);
+    }
+    if (!results.length && !online.artists.length) return renderOnline(offlineMsg.replace('Offline or service unreachable', 'Nothing found, or you are offline'));
+  } catch { results = []; return renderOnline(offlineMsg); }
+  renderOnline();
+}
+async function openArtist(a) {
+  online.artist = a;
+  history.pushState({ artist: 1 }, '');
+  renderOnline('<p class="empty">Loading…</p>');
+  try {
+    online.artist.list = a.src === 'jamendo'
+      ? (await jamendo('tracks', { artist_id: a.id, order: 'popularity_total', limit: 100 })).map(mapJamendo)
+      : (await audius(`/users/${a.id}/tracks?limit=100&sort=plays`)).data.map(mapAudius);
+    if (a.src === 'jamendo') a.tracks = online.artist.list.length;
+  } catch { return renderOnline(offlineMsg); }
+  if (online.artist === a) renderOnline();
+}
+function closeArtist() { online.artist = null; renderOnline(); }
+
+function renderOnline(msg) {
+  const box = $('#online'); if (!box) return;
+  const a = online.artist;
+  if (a) {
+    box.innerHTML = `
+      <button class="ib back" id="artist-back" title="Back">${icon('back')}</button>
+      <div class="ahead">
+        <div class="art">${a.big || a.art ? `<img src="${esc(a.big || a.art)}" alt="" onerror="this.remove()">` : ''}${icon('note')}</div>
+        <div class="meta"><h2>${esc(a.name)}${a.verified ? `<svg class="verified"><use href="#i-verified"/></svg>` : ''}</h2>
+          <div class="a">${a.src === 'jamendo' ? 'Jamendo' : `${num(a.followers)} followers`}${a.tracks != null ? ` · ${a.tracks} songs` : ''}</div></div>
+      </div>
+      ${a.list?.length ? `<button class="playall" id="artist-play" title="Play">${icon('play')}</button>` : ''}
+      ${msg || '<h3>Popular</h3><div id="list"></div>'}`;
+    $('#artist-back').onclick = () => history.back();
+    if ($('#artist-play')) $('#artist-play').onclick = () => playList(a.list, 0);
+    if (!msg) renderList(a.list || []);
+    return;
+  }
+  box.innerHTML = `
+    ${online.q ? '' : `<div class="chips">${['', ...GENRES].map(g =>
+      `<button class="chip ${online.genre === g ? 'on' : ''}" data-genre="${esc(g)}">${g || 'Trending'}</button>`).join('')}</div>`}
+    ${jamendoKey() ? '' : `<div class="banner"><span><b>Want more songs?</b> Add Jamendo in Settings.</span><button class="pill" id="to-settings">Set up</button></div>`}
+    ${msg || `
+      ${online.artists.length ? `<h3>Artists</h3><div class="artists">${online.artists.map((x, i) => `
+        <button class="artist" data-artist="${i}">
+          <div class="art">${x.art ? `<img src="${esc(x.art)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${icon('note')}</div>
+          <div class="t">${esc(x.name)}${x.verified ? `<svg class="verified"><use href="#i-verified"/></svg>` : ''}</div>
+          <div class="a">${x.src === 'jamendo' ? 'Jamendo' : `${num(x.followers)} followers`}</div>
+        </button>`).join('')}</div>` : ''}
+      <h3>${online.q ? 'Songs' : online.genre ? `Top ${esc(online.genre)}` : 'Trending now'}</h3>
+      <div id="list"></div>`}`;
+  if ($('#to-settings')) $('#to-settings').onclick = () => go('settings');
+  box.querySelectorAll('[data-genre]').forEach(b => b.onclick = () => search('', b.dataset.genre));
+  box.querySelectorAll('[data-artist]').forEach(b => b.onclick = () => openArtist(online.artists[+b.dataset.artist]));
+  if (!msg) renderList(results);
 }
 
 // ---------- Download online songs for offline play (saved inside the app, shown in Library) ----------
-const downloading = {}; // audius id -> percent
+const downloading = {}; // source key -> percent
+async function streamUrl(t) {
+  if (t.src === 'jamendo') return t.url;
+  if (!audiusHost) await audius('/tracks/trending?limit=1');
+  return `${audiusHost}/v1/tracks/${t.id}/stream?app_name=${APP}`;
+}
 async function downloadTrack(t) {
-  if (!t || t.src !== 'audius' || downloaded[t.id] || t.id in downloading) return;
-  downloading[t.id] = 0; render(); updateNow();
+  const k = t && key(t);
+  if (!t || !isOnline(t) || downloaded[k] || k in downloading) return;
+  downloading[k] = 0; render(); updateNow();
   try {
-    if (!audiusHost) await audius('/tracks/trending?limit=1');
-    const res = await fetch(`${audiusHost}/v1/tracks/${t.id}/stream?app_name=${APP}`);
+    const res = await fetch(await streamUrl(t));
     if (!res.ok) throw new Error(res.status);
     const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), parts = [];
     let got = 0, last = 0;
@@ -296,27 +442,27 @@ async function downloadTrack(t) {
       if (done) break;
       parts.push(value); got += value.length;
       const pct = total ? Math.floor(got / total * 100) : 0;
-      if (pct !== last) { last = downloading[t.id] = pct; paintDl(t.id); }
+      if (pct !== last) { last = downloading[k] = pct; paintDl(k); }
     }
     const blob = new Blob(parts, { type: res.headers.get('content-type') || 'audio/mpeg' });
     const artSrc = t.big || t.art;
     const artBlob = artSrc ? await fetch(artSrc).then(r => r.ok ? r.blob() : null).catch(() => null) : null;
-    await req((await store('readwrite')).add({ title: t.title, artist: t.artist, duration: t.duration, audiusId: t.id, blob, artBlob }));
-    delete downloading[t.id];
+    await req((await store('readwrite')).add({ title: t.title, artist: t.artist, duration: t.duration, origin: k, blob, artBlob }));
+    delete downloading[k];
     await loadLibrary();
   } catch (e) {
-    delete downloading[t.id]; render(); updateNow();
+    delete downloading[k]; render(); updateNow();
     alert(`Download failed: ${t.title}`);
   }
 }
-const dlButton = t => t.src !== 'audius' ? '' : downloaded[t.id]
+const dlButton = t => !isOnline(t) ? '' : downloaded[key(t)]
   ? `<button class="ib dl on" title="Downloaded">${icon('done')}</button>`
-  : t.id in downloading
-    ? `<button class="ib dl" data-dlid="${esc(t.id)}" title="Downloading"><span class="pct">${downloading[t.id]}%</span></button>`
+  : key(t) in downloading
+    ? `<button class="ib dl" data-dlid="${esc(key(t))}" title="Downloading"><span class="pct">${downloading[key(t)]}%</span></button>`
     : `<button class="ib dl" data-dl="1" title="Download">${icon('download')}</button>`;
 const paintDl = id => {
   $$(`[data-dlid="${CSS.escape(id)}"] .pct`).forEach(e => e.textContent = downloading[id] + '%');
-  if (queue[idx]?.id === id) $('#f-dl').innerHTML = `<span class="pct">${downloading[id]}%</span>`;
+  if (queue[idx] && key(queue[idx]) === id) $('#f-dl').innerHTML = `<span class="pct">${downloading[id]}%</span>`;
 };
 
 // ---------- Playback ----------
@@ -325,11 +471,11 @@ async function playAt(i) {
   if (i < 0 || i >= queue.length) return;
   idx = i; const t = queue[i];
   if (blobUrl) URL.revokeObjectURL(blobUrl), blobUrl = null;
-  const saved = t.src === 'audius' && downloaded[t.id];
+  const saved = isOnline(t) && downloaded[key(t)];
   if (saved) audio.src = blobUrl = URL.createObjectURL(saved.blob);
   else if (t.src === 'dev') audio.src = cap(t.uri);
   else if (t.src === 'local') audio.src = blobUrl = URL.createObjectURL(t.blob);
-  else { if (!audiusHost) await audius('/tracks/trending?limit=1'); audio.src = `${audiusHost}/v1/tracks/${t.id}/stream?app_name=${APP}`; }
+  else audio.src = await streamUrl(t);
   audio.play().catch(() => {});
   document.title = `${t.title} · Tunes`;
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: t.art ? [{ src: t.big || t.art }] : [] });
@@ -406,9 +552,10 @@ function updateNow() {
   $('#np-art').innerHTML = artHtml(t.art);
   $('#f-art').innerHTML = artHtml(t.big || t.art);
   const fdl = $('#f-dl');
-  fdl.hidden = t.src !== 'audius';
-  fdl.classList.toggle('on', !!downloaded[t.id]);
-  fdl.innerHTML = downloaded[t.id] ? icon('done') : t.id in downloading ? `<span class="pct">${downloading[t.id]}%</span>` : icon('download');
+  const k = key(t);
+  fdl.hidden = !isOnline(t);
+  fdl.classList.toggle('on', !!downloaded[k]);
+  fdl.innerHTML = downloaded[k] ? icon('done') : k in downloading ? `<span class="pct">${downloading[k]}%</span>` : icon('download');
   const on = !!favs[key(t)];
   $$('[data-act=fav]').forEach(b => { b.classList.toggle('on', on); b.querySelector('use').setAttribute('href', on ? '#i-heart-on' : '#i-heart'); });
   // tint the full-screen background from a hash of the title, cheap stand-in for artwork colour extraction
@@ -418,7 +565,10 @@ function updateNow() {
 const full = $('#full');
 function openFull() { if (!queue[idx] || full.classList.contains('open')) return; full.classList.add('open'); history.pushState({ full: 1 }, ''); }
 function closeFull() { if (full.classList.contains('open')) history.back(); }
-addEventListener('popstate', () => full.classList.remove('open')); // Android back button closes it
+addEventListener('popstate', () => { // Android back button: close full screen, else leave artist page
+  if (full.classList.contains('open')) full.classList.remove('open');
+  else if (online.artist) closeArtist();
+});
 $('#open-full').onclick = openFull;
 $('#close-full').onclick = closeFull;
 $('#full-queue').onclick = () => { closeFull(); go('queue'); };
@@ -462,11 +612,38 @@ function render() {
   } else if (view === 'online') {
     if (!$('#q')) {
       m.innerHTML = `<h2>Online</h2>
-        <form class="tools" id="sf"><label class="searchbox">${icon('search')}<input id="q" type="search" placeholder="What do you want to listen to?"></label></form>
-        <div id="list"></div>`;
-      $('#sf').onsubmit = e => { e.preventDefault(); $('#q').blur(); search($('#q').value.trim()); };
-      results.length ? renderList(results) : search('');
-    } else renderList(results);
+        <form class="tools" id="sf"><label class="searchbox">${icon('search')}<input id="q" type="search" placeholder="Songs, artists, bands, singers…"></label></form>
+        <div id="online"></div>`;
+      $('#q').value = online.q;
+      $('#sf').onsubmit = e => {
+        e.preventDefault(); $('#q').blur();
+        if (online.artist) history.back(); // leave artist page first
+        search($('#q').value.trim());
+      };
+      $('#q').oninput = e => { if (!e.target.value && online.q) search(''); };
+      results.length || online.artist ? renderOnline() : search('');
+    } else renderOnline();
+  } else if (view === 'settings') {
+    const k = jamendoKey();
+    m.innerHTML = `<h2>Settings</h2>
+      <div class="card">
+        <h3>Jamendo</h3>
+        <p>Adds about 600,000 free, legal songs to Online search, genres and artists.
+           Get a free <b>Client ID</b> at <a href="https://developer.jamendo.com/v3.0" target="_blank" rel="noopener">developer.jamendo.com</a>
+           (only the Client ID; never paste the Client Secret).</p>
+        <input class="field" id="jk" placeholder="Paste Client ID" value="${esc(k)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn" id="jk-save">Save</button>${k ? '<button class="btn ghost" id="jk-off">Turn off</button>' : ''}
+        <div class="status ${k ? 'ok' : ''}" id="jk-status">${k ? 'Jamendo is on' : ''}</div>
+      </div>
+      <div class="card"><h3>About</h3><p>Tunes v1.0.0 · No ads, no tracking, no account.</p></div>`;
+    const st = $('#jk-status');
+    const save = async k => {
+      st.className = 'status'; st.textContent = 'Checking…';
+      try { await saveJamendoKey(k); render(); $('#jk-status').className = 'status ok'; $('#jk-status').textContent = k ? 'Saved. Jamendo is on.' : 'Jamendo is off.'; }
+      catch (e) { st.className = 'status err'; st.textContent = navigator.onLine ? `That ID didn't work: ${e.message}` : 'You are offline. Connect and try again.'; }
+    };
+    $('#jk-save').onclick = () => save($('#jk').value.trim());
+    if ($('#jk-off')) $('#jk-off').onclick = () => save('');
   } else if (view === 'favs') {
     const f = favList();
     m.innerHTML = `<h2>Liked Songs</h2><p class="count">${f.length} songs</p><div id="list"></div>`;

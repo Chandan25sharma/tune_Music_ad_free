@@ -18,7 +18,7 @@
 Tunes is a lightweight music player with a familiar, Spotify-style interface. It has no ads, no account, no tracking and no subscription.
 
 - **Offline:** Tunes finds every song already stored on your phone and plays it straight from storage, with no internet needed.
-- **Online:** you can search and stream songs from [Audius](https://audius.co), an open music platform with no ads and no API key.
+- **Online:** you can search and stream songs from [Audius](https://audius.co) and, optionally, [Jamendo](https://www.jamendo.com). Both are free, legal music platforms with no ads.
 
 ## Release v1.0.0
 
@@ -35,7 +35,10 @@ The first public release.
 
 #### Online streaming
 - **Trending.** Trending songs load as soon as you open the Online tab.
-- **Search.** Search by song or artist.
+- **Search.** Search for songs, artists, bands or singers. Matching artists show first as round cards, sorted by followers, with verified badges.
+- **Artist pages.** Tap an artist to see their photo, follower count and most-played songs, with a Play button.
+- **Jamendo (optional).** Adds about 600,000 more free, legal songs. Get a free client ID at [developer.jamendo.com](https://developer.jamendo.com), open the **Settings** tab, paste the Client ID and tap **Save**. The app checks the ID before turning Jamendo on. Search, genres, artist pages and downloads then cover both catalogues, mixed together.
+- **Genres.** Browse what's trending in Pop, Hip-Hop/Rap, Electronic, R&B/Soul, Rock, Lo-Fi, Latin, Jazz and more.
 - **No ads.** Streaming has no ads and needs no sign-in.
 - **Offline fallback.** Without internet, the app says so and your library keeps working.
 - **Download for offline.** Tap the download icon on any online song, in a list or the full-screen player. A percentage shows progress, then a green tick. Downloaded songs, with their artwork, appear in your Library and play with no internet. Remove one with ✕ in the Library.
@@ -73,7 +76,7 @@ The first public release.
 - **No ads, analytics or trackers.** None are included.
 - **No account.** Nothing is required to sign up for.
 - **Local data only.** Your library and liked songs stay on your device.
-- **Network use.** The internet is used only when you open the Online tab, which contacts Audius.
+- **Network use.** The internet is used only when you open the Online tab, which contacts Audius and, if enabled, Jamendo.
 
 ## Installation
 
@@ -91,7 +94,7 @@ The first public release.
 | Permission | Why |
 |---|---|
 | `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` | To find the music on your device |
-| `INTERNET` | To stream songs from Audius |
+| `INTERNET` | To stream songs from Audius and Jamendo |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | To keep playing in the background |
 | `POST_NOTIFICATIONS` | To show the media notification |
 | `WAKE_LOCK` | To stop playback cutting out while the screen is off |
@@ -175,12 +178,12 @@ tunes/
 - **UI.** The interface is plain HTML, CSS and JavaScript, with no framework and no build step. Capacitor wraps it in an Android app.
 - **Device library.** `MainActivity` queries Android's `MediaStore` for music files and passes the list to the web layer through a JavaScript interface. Songs are played through Capacitor's content-URI bridge, so files are never copied.
 - **Background playback.** On every play, pause, seek or track change, the web player sends its state to `PlaybackService`. This foreground service runs a `MediaSession` and a `MediaStyle` notification. Button presses go back to the web player through `evaluateJavascript`.
-- **Streaming.** Songs are fetched from the public Audius API (`api.audius.co`), with no key required.
+- **Streaming.** Songs come from the public Audius API (`api.audius.co`, no key) and the Jamendo API (`api.jamendo.com/v3.0`, free client ID). Results from both are fetched in parallel and interleaved; if one source fails, the other still shows.
 - **Storage.** Liked songs are stored in `localStorage`. Imported files and downloaded songs (audio plus artwork) are stored in IndexedDB inside the app.
 
 ## Known limitations
 
-- **Audius catalogue.** Online songs come from Audius, which is mostly independent artists; many major-label songs are not available.
+- **Catalogue.** Audius and Jamendo are mostly independent artists; most major-label songs are not available on either.
 - **Rescanning.** The device library refreshes when the app opens. Songs added while the app is running appear after you reopen it.
 - **Battery restrictions.** Some phone brands (Xiaomi, Oppo, Vivo and others) close background apps aggressively. If playback stops with the screen off, set Tunes to **No restrictions** in the phone's battery settings.
 
